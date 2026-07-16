@@ -1,0 +1,55 @@
+# arc-manifest.yaml — capability declaration
+# metafactory-soma-skill-handoff: the Handoff skill — a deliberate, durable,
+# recipient-addressed work-state transfer. Pathfinder for the skill-estate
+# migration (the-metafactory/arc#316/#320): the first repo born under the
+# extended metafactory-<app>-skill-<name> grammar and the normalized arc/v1
+# manifest contract (spec §4.1/§4.2). Distribution is repo-first (arc install
+# from the git repo).
+schema: arc/v1
+name: handoff
+namespace: "@metafactory"
+version: 0.1.0
+type: skill
+tier: custom
+description: Deliberate, durable, recipient-addressed work-state transfer between sessions and collaborators.
+license: Apache-2.0
+
+author:
+  name: Andreas Aastroem
+  github: mellanon
+
+provides:
+  skill:
+    - name: Handoff
+      path: skill/
+      trigger: "create handoff"
+    - trigger: "write a handover"
+    - trigger: "resume handoff"
+    - trigger: "pick up the handover"
+    - trigger: "hand this off"
+
+# Capability surface (arc/v1 requires this block with explicit empties).
+capabilities:
+  filesystem:
+    # The skill locates and writes the project's handover doc; it stores a
+    # POINTER to soma-managed state, not a duplicate of it.
+    read:
+      - handovers/
+    write:
+      - handovers/
+  # The skill contacts no host directly. Any network egress belongs to the soma
+  # CLI it wraps (e.g. `soma memory digest`), which declares its own surface.
+  network: []
+  bash:
+    # The workflows shell out to the soma CLI, git, and gh to gather run/session
+    # state and record the handoff. No privileged operations.
+    allowed: true
+  secrets: []
+
+depends_on:
+  tools:
+    - name: bun
+    - name: soma
+
+bundle:
+  exclude: [vendor, MEMORY, node_modules, .git, Plans, test]
